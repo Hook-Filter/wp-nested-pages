@@ -93,7 +93,6 @@ class Settings
 	*/
 	public function registerSettings()
 	{
-		register_setting( 'nestedpages-general', 'nestedpages_menu' );
 		register_setting( 'nestedpages-general', 'nestedpages_menusync' );
 		register_setting( 'nestedpages-general', 'nestedpages_disable_menu' );
 		register_setting( 'nestedpages-general', 'nestedpages_ui' );

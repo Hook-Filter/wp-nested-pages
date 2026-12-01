@@ -122,7 +122,9 @@ class SettingsRepository
 			$fields['menu_options'] = __('Menu Options', 'wp-nested-pages');
 		}
 
-		$fields['hide_in_np'] = __('Hide in Nested Pages', 'wp-nested-pages');
+		if ( is_post_type_hierarchical($post_type) ) $fields['parent'] = __('Parent', 'wp-nested-pages');
+		
+		$fields['hide_in_np'] =__('Hide in Nested Pages', 'wp-nested-pages');
 		
 		// Taxonomies
 		$enabled_h_taxonomies = $post_type_repo->getTaxonomies($post_type);

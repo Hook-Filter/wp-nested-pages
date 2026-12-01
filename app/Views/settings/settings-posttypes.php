@@ -395,6 +395,7 @@ settings_fields( 'nestedpages-posttypes' );
 					</div>
 					<div class="field">
 						<div class="nestedpages-sort-options-selection">
+							<input type="hidden" name="nestedpages_posttypes[<?php echo esc_attr($type->name); ?>][bulk_edit_roles][]" value="" />
 							<?php foreach ( $this->user_repo->allRoles([]) as $role ) : ?>
 							<label>
 								<input type="checkbox" name="nestedpages_posttypes[<?php echo esc_attr($type->name); ?>][bulk_edit_roles][]" value="<?php echo $role['name']; ?>" <?php if ( $this->post_type_repo->roleCanBulkEdit($type->name, $role['name']) ) echo 'checked'; ?> />

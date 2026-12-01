@@ -10,7 +10,7 @@ class ManualMenuSync extends BaseHandler
 	public function __construct()
 	{
 		parent::__construct();
-		$this->syncMenu();
+		$this->syncMenu(true);
 		$this->response = ['status' => 'success'];
 		$this->sendResponse();
 	}

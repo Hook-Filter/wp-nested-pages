@@ -87,7 +87,7 @@ $yoast = $this->integrations->plugins->yoast->installed;
 		<?php echo $this->rowActions($assigned_pt); ?>
 
 		<?php 
-		$hidden_information = $this->post_type_repo->enabled_post_types[$this->post_type->name]['hide_information'];
+		$hidden_information = $this->post_type_repo->enabled_post_types[$this->post_type->name]['hide_information'] ?? false;
 		if ( !is_array($hidden_information) ) $hidden_information = [];
 		if ( !$this->post->hierarchical ) : 
 		?>
@@ -233,7 +233,8 @@ $yoast = $this->integrations->plugins->yoast->installed;
 				data-navcss="<?php echo esc_attr($this->post->nav_css); ?>"
 				data-linktarget="<?php echo esc_attr($this->post->link_target); ?>" 
 				data-navtitle="<?php echo esc_attr($this->post->nav_title); ?>"
-				data-author="<?php echo esc_attr($post->post_author); ?>" 
+				data-author="<?php echo esc_attr($post->post_author); ?>"
+				data-parent="<?php echo esc_attr($post->post_parent); ?>"
 				<?php if ( current_user_can('publish_pages') ) : ?>
 				data-password="<?php echo esc_attr($post->post_password); ?>"
 				<?php endif; ?>

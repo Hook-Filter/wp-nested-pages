@@ -95,8 +95,15 @@ class NavMenuRepository
 		$menu_id = get_option('nestedpages_menu');
 		$term = ( is_numeric($menu_id) ) ? get_term_by('id', $menu_id, 'nav_menu') : false;
 		if ( $term ) return $term;
-		
-		// No Menu Yet		
+
+		// Option missing/blank, but the default menu exists (option previously wiped by settings save)
+		$existing_id = $this->getMenuIDFromTitle('Nested Pages');
+		if ( $existing_id ){
+			update_option('nestedpages_menu', $existing_id);
+			return get_term_by('id', $existing_id, 'nav_menu');
+		}
+
+		// No Menu Yet
 		$this->createNewMenu();
 		return $this->getMenuTermObject();
 	}

@@ -105,17 +105,22 @@ abstract class BaseHandler
 
 	/**
 	* Sync the Nav Menu
+	* @param bool $force - Run the sync regardless of the auto-sync setting (manual sync)
 	*/
-	protected function syncMenu()
+	protected function syncMenu($force = false)
 	{
-		if ( get_option('nestedpages_menusync') !== 'sync' ) return;
 		if ( get_option('nestedpages_disable_menu') == 'true' ) return;
-		
-		if ( $_POST['post_type'] == 'page' ) {
-			if ( $_POST['syncmenu'] !== 'sync' ){
-				return update_option('nestedpages_menusync', 'nosync');
+		// Manual sync mode: only the manual sync button syncs. Don't touch the auto-sync preference.
+		if ( !$force && $this->settings->autoMenuDisabled() ) return;
+		if ( !$force && get_option('nestedpages_menusync') !== 'sync' ) return;
+
+		if ( isset($_POST['post_type']) && $_POST['post_type'] == 'page' ) {
+			if ( !$force ){
+				if ( !isset($_POST['syncmenu']) || $_POST['syncmenu'] !== 'sync' ){
+					return update_option('nestedpages_menusync', 'nosync');
+				}
+				update_option('nestedpages_menusync', 'sync');
 			}
-			update_option('nestedpages_menusync', 'sync');
 			try {
 				$menu = new NavMenuSyncListing;
 				$menu->sync();
