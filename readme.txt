@@ -105,7 +105,7 @@ No. The menu synchronization currently only works within the pages post type.
 
 == Changelog ==
 
-= 3.3.7 =
+= 3.4.0 =
 * Fixes undefined array key warning in PHP 8 when settings are not updated
 * Fixes bug where Bulk Edit Roles setting cannot be saved as “none selected”
 * Fixes bug in menu sync (auto and manual options)
