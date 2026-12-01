@@ -3,7 +3,7 @@
 	"description": "Nested Pages for WordPress",
 	"keywords": ["wordpress", "plugin", "nested pages"],
 	"homepage": "https://nestedpages.com",
-	"license": "GPL",
+	"license": "GPL-2.0-or-later",
 	"authors": [
 		{
 			"name": "Hook & Filter",
@@ -13,11 +13,16 @@
 	"type": "wordpress-plugin",
 	"require": {
 		"php": ">=5.4.0",
-		"composer/installers": "v1.0.6"
+		"composer/installers": "^2.0"
 	},
 	"autoload": {
 		"psr-4" : {
 			"NestedPages\\" : "app/"
+		}
+	},
+	"config": {
+		"allow-plugins": {
+			"composer/installers": true
 		}
 	}
 }
