@@ -11,6 +11,7 @@ NestedPages.QuickEditPost = function()
 	var $ = jQuery;
 
 	plugin.formatter = new NestedPages.Formatter;
+	plugin.nesting = new NestedPages.Nesting;
 	plugin.button = ''; // The quick edit button
 	plugin.initialData = ''; // The unedited post data
 	plugin.parent_li = ''; // The post's nested pages list element
@@ -68,6 +69,7 @@ NestedPages.QuickEditPost = function()
 			title : $(plugin.button).attr('data-title'),
 			slug : $(plugin.button).attr('data-slug'),
 			author : $(plugin.button).attr('data-author'),
+			parent : $(plugin.button).attr('data-parent'),
 			cs : $(plugin.button).attr('data-commentstatus'),
 			status : $(plugin.button).attr('data-status'),
 			template : $(plugin.button).attr('data-template'),
@@ -147,6 +149,8 @@ NestedPages.QuickEditPost = function()
 		$(plugin.form).find('.post_password').val(plugin.initialData.password);
 		$(plugin.form).find('.np_publish_date').val(plugin.initialData.datepicker);
 		if ( plugin.initialData.cs === 'open' ) $(plugin.form).find('.np_cs').attr('checked', 'checked');
+
+		plugin.populateParent();
 
 		if ( plugin.initialData.template !== '' ){
 			$(plugin.form).find('.np_template').val(plugin.initialData.template);
@@ -234,6 +238,31 @@ NestedPages.QuickEditPost = function()
 
 		plugin.formatter.showQuickEdit();
 		$(plugin.form).show();		
+	}
+
+
+	// Populate the parent dropdown, disabling the post and its descendants
+	plugin.populateParent = function()
+	{
+		var select = $(plugin.form).find('.np_parent');
+		if ( select.length === 0 ) return;
+		var parentId = plugin.initialData.parent || '0';
+
+		// Parent isn't in the dropdown (ex: trashed), add it so saving doesn't remove the parent
+		if ( parentId !== '0' && $(select).find('option[value="' + parentId + '"]').length === 0 ){
+			var parentTitle = $('#menuItem_' + parentId).find('> .row .title').first().text() || '#' + parentId;
+			$(select).append($('<option>').val(parentId).text(parentTitle));
+		}
+		$(select).val(parentId);
+
+		var excluded = [plugin.initialData.id];
+		$(plugin.parent_li).find(NestedPages.selectors.rows).each(function(){
+			var id = $(this).attr('id');
+			if ( id && id.indexOf('menuItem_') === 0 ) excluded.push(id.replace('menuItem_', ''));
+		});
+		for ( var i = 0; i < excluded.length; i++ ){
+			$(select).find('option[value="' + excluded[i] + '"]').prop('disabled', true);
+		}
 	}
 
 
@@ -424,6 +453,7 @@ NestedPages.QuickEditPost = function()
 		}
 		
 		$(button).attr('data-author', plugin.newData.post_author);
+		if ( typeof plugin.newData.post_parent !== 'undefined' ) $(button).attr('data-parent', plugin.newData.post_parent);
 		$(button).attr('data-np-status', plugin.newData.np_status);
 		$(button).attr('data-password', plugin.newData.post_password);
 		
@@ -460,6 +490,48 @@ NestedPages.QuickEditPost = function()
 
 		plugin.formatter.removeQuickEdit();
 		plugin.formatter.flashRow(plugin.row);
+		plugin.moveToNewParent();
+	}
+
+
+	// Move the row under its new parent if the parent was changed
+	plugin.moveToNewParent = function()
+	{
+		if ( typeof plugin.newData.post_parent === 'undefined' ) return;
+		var newParent = String(parseInt(plugin.newData.post_parent, 10) || 0);
+		var oldParent = String(parseInt(plugin.initialData.parent, 10) || 0);
+		if ( newParent === oldParent ) return;
+
+		var li = plugin.parent_li;
+		var topList = $(NestedPages.selectors.lists).first();
+		var targetLi = ( newParent === '0' ) ? null : $('#menuItem_' + newParent);
+
+		// Reload if the list can't reflect the hierarchy, or the new parent isn't in the current listing
+		var canMove = NestedPages.jsData.nestable && !$(topList).hasClass('filtered') && !$(topList).hasClass('np-search-results');
+		if ( !canMove || (targetLi !== null && targetLi.length === 0) ){
+			location.reload();
+			return;
+		}
+
+		var targetList;
+		if ( targetLi === null ){
+			targetList = topList;
+		} else {
+			targetList = $(targetLi).children('ol');
+			if ( targetList.length === 0 ){
+				targetList = $('<ol class="nplist" id="np-' + NestedPages.jsData.posttype + '"></ol>');
+				$(targetLi).append(targetList);
+			}
+		}
+
+		$(li).appendTo(targetList);
+
+		// Expand the new parent and any collapsed ancestors so the moved row is visible
+		$(li).parentsUntil(topList, 'ol').addClass('visible').show();
+		plugin.formatter.updateSubMenuToggle();
+		plugin.formatter.setBorders();
+		plugin.formatter.setNestedMargins();
+		plugin.nesting.syncNesting();
 	}
 
 

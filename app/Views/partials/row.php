@@ -233,7 +233,8 @@ $yoast = $this->integrations->plugins->yoast->installed;
 				data-navcss="<?php echo esc_attr($this->post->nav_css); ?>"
 				data-linktarget="<?php echo esc_attr($this->post->link_target); ?>" 
 				data-navtitle="<?php echo esc_attr($this->post->nav_title); ?>"
-				data-author="<?php echo esc_attr($post->post_author); ?>" 
+				data-author="<?php echo esc_attr($post->post_author); ?>"
+				data-parent="<?php echo esc_attr($post->post_parent); ?>"
 				<?php if ( current_user_can('publish_pages') ) : ?>
 				data-password="<?php echo esc_attr($post->post_password); ?>"
 				<?php endif; ?>

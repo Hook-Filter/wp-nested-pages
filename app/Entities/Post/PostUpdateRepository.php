@@ -139,7 +139,8 @@ class PostUpdateRepository
 		}
 
 		if ( isset($data['post_parent']) && $data['post_parent'] != '-1' ){
-			$updated_post['post_parent'] = intval(sanitize_text_field($data['post_parent']));
+			$parent_id = intval(sanitize_text_field($data['post_parent']));
+			if ( $parent_id !== intval($data['post_id']) ) $updated_post['post_parent'] = $parent_id;
 		}
 
 		if ( isset($data['np_date']) ) {
