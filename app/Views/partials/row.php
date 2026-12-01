@@ -87,7 +87,7 @@ $yoast = $this->integrations->plugins->yoast->installed;
 		<?php echo $this->rowActions($assigned_pt); ?>
 
 		<?php 
-		$hidden_information = $this->post_type_repo->enabled_post_types[$this->post_type->name]['hide_information'];
+		$hidden_information = $this->post_type_repo->enabled_post_types[$this->post_type->name]['hide_information'] ?? false;
 		if ( !is_array($hidden_information) ) $hidden_information = [];
 		if ( !$this->post->hierarchical ) : 
 		?>
