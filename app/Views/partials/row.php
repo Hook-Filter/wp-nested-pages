@@ -23,7 +23,9 @@ $yoast = $this->integrations->plugins->yoast->installed;
 		<?php 
 		$sortable = apply_filters('nestedpages_post_sortable', true, $this->post, $this->post_type);
 		if ( $this->user->canSortPosts($this->post_type->name) && !$this->listing_repo->isSearch() && !$this->post_type_settings->disable_sorting && $wpml_current_language !== 'all' && !$this->listing_repo->isOrdered($this->post_type->name) && $sortable ) : ?>
-		<img src="<?php echo \NestedPages\Helpers::plugin_url() . '/assets/images/handle.svg'; ?>" alt="<?php _e('Sorting Handle', 'wp-nested-pages'); ?>" class="handle np-icon-menu">
+		<div class="handle">
+			<span class="icon"></span>
+		</div>		
 		<?php endif; ?>
 
 		<a href="<?php echo apply_filters('nestedpages_edit_link', get_edit_post_link(), $this->post); ?>" class="page-link page-title">

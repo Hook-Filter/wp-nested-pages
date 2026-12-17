@@ -4,7 +4,8 @@
 
 .nestedpages {
 	clear: both;
-	border-radius: 4px;
+	border-radius: 8px;
+	overflow: hidden;
 
 	// Sortable Placeholder
 	.ui-sortable-placeholder {
@@ -22,7 +23,6 @@
 		opacity: 0.8;
 		box-shadow: 2px 2px 3px 0px rgba(0,0,0,.5);
 	}
-
 
 	ol {
 		list-style-type: none;
@@ -303,17 +303,23 @@
 	// Handle for sortable functionality
 	.handle {
 		display: inline-block;
-		opacity: .1;
 		vertical-align: middle;
 		cursor: move;
 		position: relative;
-		top: -1px;
-		width: 20px;
-		height: 20px;
 		transition: all 200ms ease;
-		&:hover {
-			opacity: .2;
+		.icon {
+			width: 10px;
+			height: 10px;
+			background-color: rgba($black, .2);
+			border-radius: 3px;
+			display: inline-block;
 			transition: all 200ms ease;
+		}
+		&:hover {
+			.icon {
+				background-color: $blue;
+				transition: all 200ms ease;
+			}			
 		}
 	} // .handle
 
@@ -447,8 +453,7 @@
 	}
 
 	.row-inner {
-		display: table-cell;
-		vertical-align: middle;
+		display: flex;
 		position: relative;
 	}
 
