@@ -1,5 +1,6 @@
 /node_modules/*
 /vendor/*
+/design/*
 .DS_Store
 Thumbs.db
 composer.lock
