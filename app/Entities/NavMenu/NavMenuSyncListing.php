@@ -33,6 +33,24 @@ class NavMenuSyncListing extends NavMenuSync
 	*/
 	private $post_factory;
 
+	/**
+	* The option that keeps two syncs from running at once
+	*/
+	const LOCK = 'nestedpages_menu_sync_lock';
+
+	/**
+	* Seconds a sync waits for one already running, and after which a lock counts as left
+	* behind by a sync that stopped
+	*/
+	const LOCK_WAIT = 10;
+	const LOCK_STALE = 60;
+
+	/**
+	* This request holds the lock (the sync calls itself for each level)
+	* @var bool
+	*/
+	private static $locked = false;
+
 	public function __construct()
 	{
 		parent::__construct();
@@ -45,6 +63,20 @@ class NavMenuSyncListing extends NavMenuSync
 	*/
 	public function sync($parent = 0, $menu_parent = 0, $nest_level = 0)
 	{	
+		// The first call (not the ones for each level) makes sure no other sync is running:
+		// two at once would both add an item for a new page. Then it merges the duplicates
+		// already in the menu, so each page has one item.
+		if ( !self::$locked ) {
+			if ( !self::lock() ) return;
+			try {
+				$this->mergeDuplicates();
+				$this->sync($parent, $menu_parent, $nest_level);
+			} finally {
+				self::unlock();
+			}
+			return;
+		}
+
 		$post_types = ['page'];
 		if ( !$this->integrations->plugins->wpml->installed ) $post_types[] = 'np-redirect';
 		try {
@@ -132,5 +164,87 @@ class NavMenuSyncListing extends NavMenuSync
 		endif;
 
 		return $menu;
+	}
+
+	/**
+	* Each page gets one menu item. The sync finds a page's item by its xfn ("page"); an
+	* item for the page added under Appearance > Menus doesn't have it, so the sync used to
+	* add a second item, and two syncs at once could too (issue #290). So, before syncing:
+	* - a page with no item of the sync's takes over (adopts) the oldest item for it;
+	* - any other item for the same page is a duplicate: its child items move to the kept
+	*   item, and it's deleted.
+	* Items for anything else (custom links, posts, categories) are left alone.
+	*/
+	private function mergeDuplicates()
+	{
+		if ( !$this->id ) return;
+		$ids = get_objects_in_term($this->id, 'nav_menu');
+		if ( is_wp_error($ids) || empty($ids) ) return;
+		$ids = array_map('intval', $ids);
+		sort($ids);
+		_prime_post_caches($ids, false, true);
+
+		$pages = [];
+		foreach ( $ids as $item_id ){
+			if ( get_post_type($item_id) !== 'nav_menu_item' ) continue;
+			if ( get_post_meta($item_id, '_menu_item_type', true) !== 'post_type' ) continue;
+			if ( get_post_meta($item_id, '_menu_item_object', true) !== 'page' ) continue;
+			$page_id = intval(get_post_meta($item_id, '_menu_item_object_id', true));
+			if ( !$page_id ) continue;
+			$pages[$page_id][] = [
+				'id' => $item_id,
+				'synced' => ( get_post_meta($item_id, '_menu_item_xfn', true) === 'page' )
+			];
+		}
+
+		foreach ( $pages as $items ){
+			// The sync's own item first, then the oldest
+			usort($items, function($a, $b){
+				if ( $a['synced'] !== $b['synced'] ) return $a['synced'] ? -1 : 1;
+				return $a['id'] - $b['id'];
+			});
+			$keep = $items[0]['id'];
+			if ( !$items[0]['synced'] ) update_post_meta($keep, '_menu_item_xfn', 'page');
+			foreach ( array_slice($items, 1) as $duplicate ){
+				foreach ( $ids as $item_id ){
+					if ( intval(get_post_meta($item_id, '_menu_item_menu_item_parent', true)) === $duplicate['id'] ) {
+						update_post_meta($item_id, '_menu_item_menu_item_parent', $keep);
+					}
+				}
+				wp_delete_post($duplicate['id'], true);
+			}
+		}
+	}
+
+	/**
+	* Take the sync lock: wait for a sync already running (up to LOCK_WAIT seconds), and
+	* take over a lock left behind by one that stopped
+	* @return bool
+	*/
+	private static function lock()
+	{
+		$deadline = microtime(true) + self::LOCK_WAIT;
+		do {
+			// add_option() only succeeds when the option doesn't exist: one request wins
+			if ( add_option(self::LOCK, time(), '', 'no') ) {
+				self::$locked = true;
+				return true;
+			}
+			wp_cache_delete(self::LOCK, 'options');
+			wp_cache_delete('notoptions', 'options');
+			$since = intval(get_option(self::LOCK));
+			if ( !$since || time() - $since > self::LOCK_STALE ) {
+				delete_option(self::LOCK);
+				continue;
+			}
+			usleep(200000);
+		} while ( microtime(true) < $deadline );
+		return false;
+	}
+
+	private static function unlock()
+	{
+		delete_option(self::LOCK);
+		self::$locked = false;
 	}
 }
