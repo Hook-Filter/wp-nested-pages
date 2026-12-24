@@ -34,12 +34,10 @@ class ListingRepository
 	*/
 	public function visiblePages($post_type)
 	{
-		$meta = get_user_meta(get_current_user_id(), 'np_visible_posts', true);
-		if ( $meta == '1' ) return [];
-		if ( is_array($meta) ) return [];
-		$visible = unserialize($meta, ['allowed_classes' => false]);
-		if ( !$visible || !isset($visible[$post_type]) ) $visible = [$post_type => []];
-		return $visible[$post_type];
+		// One reader for every form the setting comes in (UserRepository::getVisiblePages())
+		$user_repo = new \NestedPages\Entities\User\UserRepository;
+		$visible = $user_repo->getVisiblePages();
+		return ( isset($visible[$post_type]) && is_array($visible[$post_type]) ) ? $visible[$post_type] : [];
 	}
 
 	/**

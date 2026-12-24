@@ -72,19 +72,20 @@ class PostTrashActions
 	*/
 	private function resetToggles($post_id, $post_type)
 	{
-		$visible_pages = $this->user_repo->getVisiblePages();
-		if ( !isset($visible_pages[$post_type]) ) return;
-		$visible_pages = $visible_pages[$post_type];
+		$visible = $this->user_repo->getVisiblePages();
+		if ( !isset($visible[$post_type]) || !is_array($visible[$post_type]) ) return;
+		$visible_pages = $visible[$post_type];
 
-		if ( !isset($visible_pages[$post_type]) ) return;
+		// The trashed page's children (IDs only: no post loop, which would change globals)
+		$child_pages = get_posts([
+			'post_type' => $post_type,
+			'posts_per_page' => -1,
+			'post_parent' => $post_id,
+			'post_status' => 'any',
+			'fields' => 'ids',
+			'no_found_rows' => true
+		]);
 
-		$child_pages = [];
-		
-		$children = new \WP_Query(['post_type'=>$post_type, 'posts_per_page'=>-1, 'post_parent'=>$post_id]);
-		if ( $children->have_posts() ) : while ( $children->have_posts() ) : $children->the_post();
-			array_push($child_pages, get_the_id());
-		endwhile; endif; wp_reset_postdata();
-		
 		foreach($child_pages as $child_page){
 			if ( !in_array($child_page, $visible_pages) ) array_push($visible_pages, $child_page);
 		}

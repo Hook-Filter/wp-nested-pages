@@ -197,7 +197,14 @@ class UserRepository
 	*/
 	public function getVisiblePages()
 	{
-		return unserialize(get_user_meta(get_current_user_id(), 'np_visible_posts', true), ['allowed_classes' => false]);
+		// Saved with serialize() (updateVisiblePages()), but other code and older versions
+		// saved a plain array, and unserialize() on an array is a fatal error (issue #370).
+		// Anything unreadable: nothing expanded.
+		$meta = get_user_meta(get_current_user_id(), 'np_visible_posts', true);
+		if ( is_array($meta) ) return $meta;
+		if ( !is_string($meta) || $meta === '' || !is_serialized($meta) ) return [];
+		$visible = @unserialize($meta, ['allowed_classes' => false]); // Corrupted data: false, no notice
+		return is_array($visible) ? $visible : [];
 	}
 
 	/**
