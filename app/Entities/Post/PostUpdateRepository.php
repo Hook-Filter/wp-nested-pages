@@ -243,7 +243,8 @@ class PostUpdateRepository
 	{
 		if ( !current_user_can('edit_post', $data['post_id']) ) return;
 		if ( isset($data['np_nav_title']) ){
-			$title = sanitize_text_field($data['np_nav_title']);
+			// HTML (an icon) allowed as on Appearance > Menus
+			$title = \NestedPages\Entities\NavMenu\NavLabel::clean($data['np_nav_title']);
 			update_post_meta( 
 				$data['post_id'], 
 				'_np_nav_title', 
@@ -463,7 +464,7 @@ class PostUpdateRepository
 			update_post_meta($id, '_np_title_attribute', $title_attr);
 		}
 		if ( isset($data['navigationLabel']) ){
-			$title = sanitize_text_field($data['navigationLabel']);
+			$title = \NestedPages\Entities\NavMenu\NavLabel::clean($data['navigationLabel']);
 			update_post_meta($id, '_np_nav_title', $title);
 		}
 		$this->updateNavStatus($data);
@@ -480,7 +481,8 @@ class PostUpdateRepository
 		$menu_order = isset($data['menu_order']) ? $data['menu_order'] : 0;
 		$updated_post = [
 			'ID' => sanitize_text_field($data['post_id']),
-			'post_title' => sanitize_text_field($data['post_title']),
+			// A link's title is its menu label: HTML (an icon) allowed as on Appearance > Menus
+			'post_title' => \NestedPages\Entities\NavMenu\NavLabel::clean($data['post_title']),
 			'post_status' => sanitize_text_field($data['_status']),
 			'post_parent' => sanitize_text_field($data['parent_id']),
 			'menu_order' => $menu_order
@@ -504,7 +506,7 @@ class PostUpdateRepository
 	{
 		if ( !$this->user_repo->canSortPosts('page') ) return;
 		$new_link = [
-			'post_title' => sanitize_text_field($data['menuTitle']),
+			'post_title' => \NestedPages\Entities\NavMenu\NavLabel::clean($data['menuTitle']),
 			'post_status' => sanitize_text_field('publish'),
 			'post_parent' => sanitize_text_field($data['parent_id']),
 			'post_type' => 'np-redirect',
