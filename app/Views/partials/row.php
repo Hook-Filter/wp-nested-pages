@@ -126,11 +126,11 @@ $yoast = $this->integrations->plugins->yoast->installed;
 
 					<?php 
 					// Comments
-					if ( $this->post->comment_status == 'open' && in_array('comments', $this->post_type_settings->row_actions) ) : $comments = wp_count_comments($this->post->id); $cs = 'open' ?>
+					if ( $this->post->comment_status == 'open' && in_array('comments', $this->post_type_settings->row_actions) ) : $comment_count = \NestedPages\Entities\Listing\CommentCounts::total($this->post->id); $cs = 'open' ?>
 					<li>
 						<a href="<?php echo admin_url( 'edit-comments.php?p=' . get_the_id() ); ?>">
 						<img src="<?php echo \NestedPages\Helpers::plugin_url(); ?>/assets/images/comments.svg" alt="<?php _e('Comments Icon', 'wp-nested-pages'); ?>">
-						<?php echo sprintf(__('%d Comments', 'wp-nested-pages'), intval($comments->total_comments)); ?>
+						<?php echo sprintf(__('%d Comments', 'wp-nested-pages'), intval($comment_count)); ?>
 						</a>
 					</li>
 					<?php else : $cs = 'closed'; endif; ?>

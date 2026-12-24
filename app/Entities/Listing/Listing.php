@@ -381,6 +381,8 @@ class Listing
 	private function getPosts()
 	{
 		$this->all_posts = $this->listing_query->getPosts($this->post_type, $this->h_taxonomies, $this->f_taxonomies);
+		// The Comments row action's counts, for every row in one query (not five queries a row)
+		CommentCounts::prime($this->all_posts, $this->post_type->name);
 		$this->listPostLevel();
 		return;
 	}
