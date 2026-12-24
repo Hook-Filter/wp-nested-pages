@@ -230,11 +230,12 @@ class PostTypeRepository
 	{
 		$options = $this->configuredFields($post_type, 'sort_options');
 		if ( empty($options) ) return false;
-		$enabled = false;
-		foreach ( $options as $option ){
-			if ( isset($option['enabled']) ) $enabled = true;
+		foreach ( $options as $key => $option ){
+			if ( isset($option['enabled']) ) return true;
+			// Taxonomies are saved as taxonomies => [name => 'true'], without an 'enabled' key
+			if ( $key === 'taxonomies' && is_array($option) && in_array('true', $option, true) ) return true;
 		}
-		return $enabled;
+		return false;
 	}
 
 	/**
