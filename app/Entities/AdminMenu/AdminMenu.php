@@ -15,6 +15,8 @@ class AdminMenu
 	{
 		add_action('admin_menu', [$this, 'setMenus']);
 		add_action('admin_head', [$this, 'expandSubMenus']);
+		// The block editor's back links go to the nested listing
+		new BlockEditorLink;
 	}
 
 	/**
@@ -31,6 +33,5 @@ class AdminMenu
 	public function expandSubMenus()
 	{
 		new AdminSubmenuExpander;
-		new BlockEditorLink;
 	}
 }

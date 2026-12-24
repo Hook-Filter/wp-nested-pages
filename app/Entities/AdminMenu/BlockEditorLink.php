@@ -3,58 +3,51 @@ namespace NestedPages\Entities\AdminMenu;
 
 use NestedPages\Entities\PostType\PostTypeRepository;
 use NestedPages\Entities\User\UserRepository;
+use NestedPages\Helpers;
 
 /**
-* Replace the "Pages" link in the block editor if the plugin is set to override the menu link
+* The block editor's links back to the post type's list (its back button, Exit editor in
+* the post lock dialog) go to the nested listing when Nested Pages replaces the post
+* type's default menu (assets/js/nestedpages.editor-back-link.js).
+*
+* Replaces a jQuery snippet that set the back button's href once on page load, through a
+* class WordPress no longer uses (.edit-post-fullscreen-mode-close).
 */
 class BlockEditorLink
 {
-	/**
-	* Current Admin Page/Screen Object
-	*/
-	private $page;
-
-	/**
-	* User Repository
-	*/
-	private $user;
-
-	/**
-	* Post Type Repository
-	*/
-	private $post_type_repo;
+	const HANDLE = 'nestedpages-editor-back-link';
 
 	public function __construct()
 	{
-		$this->post_type_repo = new PostTypeRepository;
-		$this->user = new UserRepository;
-		$this->page = get_current_screen();
-		if ( !$this->page ) return;
-		$this->loopPostTypes();
+		add_action('enqueue_block_editor_assets', array($this, 'enqueue'));
+	}
+
+	public function enqueue()
+	{
+		$screen = function_exists('get_current_screen') ? get_current_screen() : null;
+		if ( !$screen || $screen->base !== 'post' || !$screen->post_type ) return;
+		$url = $this->listingUrl($screen->post_type);
+		if ( !$url ) return;
+		global $np_version;
+		wp_enqueue_script(self::HANDLE, Helpers::plugin_url() . '/assets/js/nestedpages.editor-back-link.js', array(), $np_version, true);
+		wp_add_inline_script(self::HANDLE, 'window.nestedpagesEditorBackLink = ' . wp_json_encode(array('postType' => $screen->post_type, 'url' => $url)) . ';', 'before');
 	}
 
 	/**
-	* Loop through all the enabled post types
-	* Skip if "Replace Menu" is not enabled
+	* The nested listing's URL for a post type, when its default menu is replaced and the
+	* user can see the nested view; null otherwise
 	*/
-	private function loopPostTypes()
+	public function listingUrl($post_type)
 	{
-		foreach($this->post_type_repo->getPostTypesObject() as $type){
-			if ( !$type->replace_menu ) continue;
-			$this->fullPageEditorLink($type);
-		}
-	}
-
-	/**
-	* Full Page Editor Link back to parent listing
-	*/
-	private function fullPageEditorLink($type)
-	{
-		if ( $this->page->id !== $type->name ) return;
-		$user_can_view = apply_filters("nestedpages_sort_view_$type->name", $this->user->canViewSorting($type->name), $this->user->getRoles());
-		if ( !$user_can_view ) return;
-		$link = ( $type->name == 'page' ) ? 'admin.php?page=nestedpages' : 'admin.php?page=' . $this->post_type_repo->getMenuSlug($type);
-		$url = admin_url($link);
-		echo '<script>jQuery(window).on("load", function(){ var headerLink = jQuery(".edit-post-header .edit-post-fullscreen-mode-close"); jQuery(headerLink).attr("href", "' . $url . '"); });</script>';
+		$repo = new PostTypeRepository;
+		// Only types Nested Pages lists: getSinglePostType() can't take others (patterns,
+		// wp_block, are edited in the block editor too)
+		$listed = $repo->getPostTypesObject();
+		if ( !isset($listed[$post_type]) || empty($listed[$post_type]->replace_menu) ) return null;
+		$type = $listed[$post_type];
+		$user = new UserRepository;
+		$user_can_view = apply_filters("nestedpages_sort_view_$post_type", $user->canViewSorting($post_type), $user->getRoles());
+		if ( !$user_can_view ) return null;
+		return admin_url('admin.php?page=' . $repo->getMenuSlug($type));
 	}
 }
