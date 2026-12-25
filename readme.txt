@@ -82,6 +82,11 @@ Nested Pages uses the same ordering methodology as WordPress core. The plugin of
 = Can I generate a menu using a custom post type? =
 No. The menu synchronization currently only works within the pages post type. 
 
+= How do I hide the messages about Nested Pages Pro? =
+The messages on the Nested Pages listing have a Dismiss or Hide link, which hides them for good for your user account. They and the Nested Pages Pro panel on the settings page only appear on Nested Pages screens, and only to users who can install plugins. To turn them all off, for example on client sites, add this to your theme's functions.php or a plugin:
+
+`add_filter('nestedpages_pro_notices', '__return_false');`
+
 
 == Screenshots ==
 

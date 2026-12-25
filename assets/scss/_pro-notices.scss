@@ -1,0 +1,68 @@
+//
+// Messages about Nested Pages Pro (listing only)
+// --------------------------------------------------
+
+// Above the listing: an info box, the same shape as WordPress's notices
+.np-pro-notice {
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+	margin: 12px 0;
+	padding: 8px 12px;
+	background-color: $white;
+	border: 1px solid $border;
+	border-inline-start: 4px solid $blue;
+
+	p {
+		flex: 1;
+		margin: 0.5em 0;
+	}
+}
+
+// Under the listing: one quiet line
+.np-pro-footer {
+	display: flex;
+	align-items: baseline;
+	justify-content: center;
+	flex-wrap: wrap;
+	gap: 4px 12px;
+	margin: 20px 0 8px;
+	color: #646970;
+	text-align: center;
+
+	p {
+		margin: 0;
+		color: inherit;
+	}
+}
+
+.np-pro-notice-dismiss {
+	flex-shrink: 0;
+	margin: 0.5em 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: #646970;
+	text-decoration: underline;
+	cursor: pointer;
+	font: inherit;
+
+	&:hover,
+	&:focus {
+		color: $blue;
+	}
+}
+
+.np-dark-mode {
+	.np-pro-notice {
+		background-color: $dark_background_light;
+		border-color: $dark_background_medium_gray;
+		border-inline-start-color: $blue;
+		color: $white;
+	}
+
+	.np-pro-footer,
+	.np-pro-notice-dismiss {
+		color: $dark_background_light_gray;
+	}
+}

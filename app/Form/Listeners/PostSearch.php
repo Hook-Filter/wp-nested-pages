@@ -18,7 +18,7 @@ class PostSearch extends BaseHandler
 		parent::__construct();
 		$this->setFormData();
 		$this->searchPosts();
-		return wp_send_json(['status' => 'success', 'results' => $this->results]);
+		wp_send_json(['status' => 'success', 'results' => $this->results]);
 	}
 
 	/**

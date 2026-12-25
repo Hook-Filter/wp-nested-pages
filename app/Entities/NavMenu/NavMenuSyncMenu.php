@@ -43,7 +43,6 @@ class NavMenuSyncMenu extends NavMenuSync
 		$this->post_repo = new PostRepository;
 		$this->setMenuItems();
 		$this->sync();
-		return true;
 	}
 
 	/**

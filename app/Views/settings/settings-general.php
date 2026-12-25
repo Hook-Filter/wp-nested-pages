@@ -157,20 +157,24 @@ $sync_status = ( $this->settings->menuSyncEnabled() ) ? __('Currently Enabled', 
 		</form>
 	</div><!-- .nestedpages-settings-table -->
 
-	<div class="nestedpages-settings-support">
+	<?php if ( current_user_can('install_plugins') && apply_filters('nestedpages_pro_notices', true, null) ) : ?>
+	<div class="nestedpages-settings-support nestedpages-settings-pro">
 		<div class="inner">
-			<h3><?php _e('Show Some Love!', 'wp-nested-pages'); ?></h3>
-			<h4><?php _e('Sponsor this Plugin', 'wp-nested-pages'); ?></h4>
-			<p><?php _e('You can help support the continued development and upkeep of this plugin by sponsoring on Github. Whether you are an individual using this on a side project, a business, or an agency using this plugin across multiple sites… every bit helps!', 'wp-nested-pages'); ?></p>
-			<p style="margin-bottom:0;"><a href="https://github.com/sponsors/kylephillips" target="_blank" class="support-button"><svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 0 24 24" width="24"><path d="M0 0h24v24H0z" fill="none"/><path class="heart" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg><?php _e('Sponsor on Github', 'wp-nested-pages'); ?></a></p>
-			<p class="or"><?php _e('- or Donate through Paypal -', 'wp-nested-pages'); ?></p>
-			<form class="paypal-form" action="https://www.paypal.com/cgi-bin/webscr" method="post" target="_top">
-			<input type="hidden" name="cmd" value="_s-xclick" />
-			<input type="hidden" name="hosted_button_id" value="CDX8VVMMMMLAU" />
-			<input type="image" src="https://www.paypalobjects.com/en_US/i/btn/btn_donateCC_LG.gif" border="0" name="submit" title="PayPal - The safer, easier way to pay online!" alt="Donate with PayPal button" />
-			<img alt="" border="0" src="https://www.paypal.com/en_US/i/scr/pixel.gif" width="1" height="1" />
-			</form>
+			<h3>Nested Pages Pro</h3>
+			<h4><?php esc_html_e('Everything in Nested Pages, plus:', 'wp-nested-pages'); ?></h4>
+			<ul>
+				<li><?php esc_html_e('Undo for moves and for Trash', 'wp-nested-pages'); ?></li>
+				<li><?php esc_html_e('Structure history, with one-click restore', 'wp-nested-pages'); ?></li>
+				<li><?php esc_html_e('Automatic redirects when a page moves or its slug changes', 'wp-nested-pages'); ?></li>
+				<li><?php esc_html_e('A listing that stays fast with thousands of pages', 'wp-nested-pages'); ?></li>
+				<li><?php esc_html_e('Menu sync for block themes’ Navigation block', 'wp-nested-pages'); ?></li>
+				<li><?php esc_html_e('Saved views, your choice of columns, and moving several pages at once', 'wp-nested-pages'); ?></li>
+				<li><?php esc_html_e('Export and import of the page tree', 'wp-nested-pages'); ?></li>
+			</ul>
+			<p style="margin-bottom:0;"><a href="<?php echo esc_url(NestedPages\Entities\ProNotices\ProNotices::URL); ?>" target="_blank" rel="noopener" class="support-button"><?php esc_html_e('Upgrade to Pro', 'wp-nested-pages'); ?><span class="screen-reader-text"> <?php esc_html_e('(opens in a new tab)', 'wp-nested-pages'); ?></span></a></p>
+			<p class="nestedpages-settings-pro-note"><?php esc_html_e('Your settings carry over when you upgrade.', 'wp-nested-pages'); ?></p>
 		</div><!-- .inner -->
-	</div><!-- .nestedpages-settings-table -->
+	</div><!-- .nestedpages-settings-pro -->
+	<?php endif; ?>
 
 </div><!-- .nestedpages-general-wrapper -->

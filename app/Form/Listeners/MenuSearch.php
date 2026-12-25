@@ -18,7 +18,7 @@ class MenuSearch extends BaseHandler
 		parent::__construct();
 		$this->setFormData();
 		$this->search();
-		return wp_send_json(['status' => 'success', 'results' => $this->results]);
+		wp_send_json(['status' => 'success', 'results' => $this->results]);
 	}
 
 	/**

@@ -35,7 +35,7 @@ class WpmlTranslations extends BaseHandler
 			$this->exception(__('There are currently no translations for the selected post.', 'wp-nested-pages'));
 			return;
 		}
-		return wp_send_json(['status' => 'success', 'translations' => $this->translations]);
+		wp_send_json(['status' => 'success', 'translations' => $this->translations]);
 	}
 
 	/**

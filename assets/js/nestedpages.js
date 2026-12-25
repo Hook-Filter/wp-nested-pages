@@ -2063,7 +2063,8 @@ NestedPages.formActions = {
   resetUserPrefs: "npresetUserPreferences",
   resetAdminMenuSettings: "npresetAdminMenuSettings",
   trashWithChildren: "nptrashWithChildren",
-  toggleStatusDisplay: "nptoggleStatusDisplay"
+  toggleStatusDisplay: "nptoggleStatusDisplay",
+  dismissProNotice: "npdismissProNotice"
 };
 NestedPages.Factory = function() {
   var plugin = this;
@@ -2089,6 +2090,7 @@ NestedPages.Factory = function() {
   plugin.postSearch = new NestedPages.PostSearch();
   plugin.postMove = new NestedPages.MovePost();
   plugin.wpml = new NestedPages.Wpml();
+  plugin.proNotices = new NestedPages.ProNotices();
   plugin.trashWithChildren = new NestedPages.TrashWithChildren();
   plugin.init = function() {
     if (nestedpages.settings_page) return;
@@ -2921,6 +2923,34 @@ NestedPages.Wpml = function() {
       return;
     }
     $(plugin.modal).removeClass("loading");
+  };
+  return plugin.bindEvents();
+};
+var NestedPages = NestedPages || {};
+NestedPages.ProNotices = function() {
+  var plugin = this;
+  var $ = jQuery;
+  plugin.bindEvents = function() {
+    $(document).on("click", "[data-np-pro-notice-dismiss]", function(e) {
+      e.preventDefault();
+      plugin.dismiss($(this).closest("[data-np-pro-notice]"));
+    });
+  };
+  plugin.dismiss = function(notice) {
+    var key = notice.attr("data-np-pro-notice");
+    notice.fadeOut(150, function() {
+      notice.remove();
+    });
+    $.ajax({
+      url: NestedPages.jsData.ajaxurl,
+      type: "post",
+      datatype: "json",
+      data: {
+        action: NestedPages.formActions.dismissProNotice,
+        nonce: NestedPages.jsData.nonce,
+        notice: key
+      }
+    });
   };
   return plugin.bindEvents();
 };

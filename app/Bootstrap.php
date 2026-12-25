@@ -12,6 +12,7 @@ class Bootstrap
 		add_action( 'wp_loaded', [$this, 'wpLoaded']);
 		add_action( 'init', [$this, 'initializeWordPress']);
 		add_filter( 'plugin_action_links_' . 'wp-nested-pages/nestedpages.php', [$this, 'settingsLink']);
+		add_filter( 'plugin_action_links_' . 'wp-nested-pages/nestedpages.php', ['NestedPages\\Entities\\ProNotices\\ProNotices', 'pluginsScreenLink'], 11);
 	}
 
 	/**

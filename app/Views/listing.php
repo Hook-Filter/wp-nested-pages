@@ -89,6 +89,11 @@ endif;
 
 	<div data-nestedpages-error class="updated error notice is-dismissible" style="display:none;"><p></p><button type="button" class="notice-dismiss"><span class="screen-reader-text"><?php esc_html_e('Dismiss this notice.', 'wp-nested-pages'); ?></span></button></div>
 
+	<?php
+	$np_pro_notices = new NestedPages\Entities\ProNotices\ProNotices($this->post_type);
+	echo $np_pro_notices->top();
+	?>
+
 	<?php include(NestedPages\Helpers::view('partials/tool-list')); ?>
 
 	<div id="np-error" class="updated error" style="clear:both;display:none;"></div>
@@ -113,6 +118,8 @@ endif;
 		</div>
 		<?php endif; ?>
 	</div>
+
+	<?php echo $np_pro_notices->footer(); ?>
 
 </div><!-- .wrap -->
 

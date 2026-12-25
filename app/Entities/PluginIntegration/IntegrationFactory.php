@@ -17,7 +17,6 @@ class IntegrationFactory
 	public function __construct()
 	{
 		$this->build();
-		return $this->plugins;
 	}
 
 	public function build()

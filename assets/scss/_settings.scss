@@ -83,40 +83,54 @@
 		}
 	}
 	h3 {
-		color: rgba(255,45,32,1);
+		color: $blue;
 		margin: 0 0 3px 0;
 		font-size: 20px;
 	}
 	h4 {
 		margin: 0;
 	}
+	// The Nested Pages Pro panel (in place of the old sponsor box)
+	.nestedpages-settings-pro {
+		ul {
+			margin: 1.25em 0 1.5em;
+			padding: 0;
+			list-style: none;
+			text-align: start;
+		}
+		li {
+			position: relative;
+			margin: 0 0 0.6em;
+			padding-inline-start: 1.5em;
+			&::before {
+				content: "✓";
+				position: absolute;
+				inset-inline-start: 0;
+				color: $blue;
+				font-weight: bold;
+			}
+		}
+		.nestedpages-settings-pro-note {
+			margin: 1em 0 0;
+			color: #646970;
+		}
+	}
 	.support-button {
 		display: block;
-		background-color: rgba(255,45,32,.1);
-		border: 1px solid rgba(255,45,32,.15 );
+		background-color: $blue;
+		border: 1px solid $blue;
 		text-align: center;
-		color: $black;
+		color: $white;
 		text-decoration: none;
 		padding: 1em;
 		border-radius: 4px;
 		font-weight: bold;
 		font-size: 16px;
 		transition: all 200ms ease;
-		svg {
-			display: inline-block;
-			vertical-align: middle;
-			margin-right: 8px;
-			.heart {
-				fill: #ff2d20;
-			}
-		}
-		&:hover {
-			background-color: rgba(255,45,32,1);
-			transition: all 200ms ease;
+		&:hover,
+		&:focus {
+			background-color: darken($blue, 10%);
 			color: $white;
-			svg .heart {
-				fill: $white;
-			}
 		}
 	} // .support-button
 }

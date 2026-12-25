@@ -165,7 +165,8 @@ NestedPages.formActions = {
 	resetUserPrefs : 'npresetUserPreferences',
 	resetAdminMenuSettings : 'npresetAdminMenuSettings',
 	trashWithChildren : 'nptrashWithChildren',
-	toggleStatusDisplay : 'nptoggleStatusDisplay'
+	toggleStatusDisplay : 'nptoggleStatusDisplay',
+	dismissProNotice : 'npdismissProNotice'
 }
 
 
@@ -198,6 +199,7 @@ NestedPages.Factory = function()
 	plugin.postSearch = new NestedPages.PostSearch;
 	plugin.postMove = new NestedPages.MovePost;
 	plugin.wpml = new NestedPages.Wpml;
+	plugin.proNotices = new NestedPages.ProNotices;
 	plugin.trashWithChildren = new NestedPages.TrashWithChildren;
 
 	plugin.init = function()

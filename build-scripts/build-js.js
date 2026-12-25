@@ -31,7 +31,8 @@ const sources = [
 	'assets/js/src/nestedpages.post-search.js',
 	'assets/js/src/nestedpages.move-post.js',
 	'assets/js/src/nestedpages.trash-with-children.js',
-	'assets/js/src/nestedpages.wpml.js'
+	'assets/js/src/nestedpages.wpml.js',
+	'assets/js/src/nestedpages.pro-notices.js'
 ];
 
 async function buildJS() {

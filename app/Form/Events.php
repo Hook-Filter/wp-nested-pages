@@ -53,7 +53,8 @@ class Events
 			'wp_ajax_npresetSettings',
 			'wp_ajax_npresetUserPreferences',
 			'wp_ajax_npresetAdminMenuSettings',
-			'wp_ajax_nptoggleStatusDisplay'
+			'wp_ajax_nptoggleStatusDisplay',
+			'wp_ajax_npdismissProNotice'
 		];
 		$this->setHandlers();
 	}
