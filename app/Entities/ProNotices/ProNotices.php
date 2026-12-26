@@ -9,6 +9,8 @@ namespace NestedPages\Entities\ProNotices;
 *
 * - footer: a quiet line under the listing
 * - large_site: above the listing, when it has more than 1,000 items
+* - activate: above the listing, when Nested Pages Pro is installed but not active. It replaces
+*   the other messages, and the settings panel and Plugins screen link change to match.
 *
 * To turn them all off (for client sites, for example):
 * add_filter('nestedpages_pro_notices', '__return_false');
@@ -23,12 +25,26 @@ class ProNotices
 	/**
 	* The messages people can dismiss
 	*/
-	const KEYS = ['footer', 'large_site'];
+	const KEYS = ['footer', 'large_site', 'activate'];
 
 	/**
 	* Nested Pages Pro's page
 	*/
 	const URL = 'https://hookandfilter.com/products/nested-pages-pro';
+
+	/**
+	* The Pro page's URL with UTM parameters, so visits can be told apart by where the link was
+	* @param string $placement utm_content: plugins-screen, settings, listing-footer or listing-large-site
+	*/
+	public static function url($placement)
+	{
+		return add_query_arg([
+			'utm_source' => 'wp-nested-pages',
+			'utm_medium' => 'plugin',
+			'utm_campaign' => 'pro-upgrade',
+			'utm_content' => $placement,
+		], self::URL);
+	}
 
 	/**
 	* The listing's post type
@@ -73,13 +89,41 @@ class ProNotices
 	}
 
 	/**
+	* Nested Pages Pro's plugin file (folder/file.php) if it's installed but not active, or null
+	*/
+	public static function inactivePro()
+	{
+		static $file = false;
+		if ( $file !== false ) return $file;
+		$file = null;
+		if ( !function_exists('get_plugins') ) require_once ABSPATH . 'wp-admin/includes/plugin.php';
+		foreach ( get_plugins() as $path => $data ){
+			$is_pro = ( isset($data['TextDomain']) && $data['TextDomain'] === 'nested-pages-pro' ) || ( isset($data['Name']) && $data['Name'] === 'Nested Pages Pro' );
+			if ( $is_pro && !is_plugin_active($path) && !is_plugin_active_for_network($path) ) return $file = $path;
+		}
+		return $file;
+	}
+
+	/**
+	* Where "Activate Nested Pages Pro" goes: activates it in one click on single sites (Pro then
+	* switches this plugin off), or the Plugins screen on multisite, where it may need network activation
+	*/
+	public static function activateUrl()
+	{
+		$file = self::inactivePro();
+		if ( !$file || is_multisite() || !current_user_can('activate_plugin', $file) ) return admin_url('plugins.php');
+		return wp_nonce_url(admin_url('plugins.php?action=activate&plugin=' . rawurlencode($file)), 'activate-plugin_' . $file);
+	}
+
+	/**
 	* "Upgrade to Pro" in the plugin's row on the Plugins screen, after Settings
-	* (plugin_action_links filter)
+	* (plugin_action_links filter). Not when Pro is installed: its own row has Activate.
 	*/
 	public static function pluginsScreenLink($links)
 	{
 		if ( !current_user_can('install_plugins') || !apply_filters('nestedpages_pro_notices', true, null) ) return $links;
-		$link = '<a href="' . esc_url(self::URL) . '" target="_blank" rel="noopener" style="font-weight:600;">' . esc_html__('Upgrade to Pro', 'wp-nested-pages') . '<span class="screen-reader-text"> ' . esc_html__('(opens in a new tab)', 'wp-nested-pages') . '</span></a>';
+		if ( self::inactivePro() ) return $links;
+		$link = '<a href="' . esc_url(self::url('plugins-screen')) . '" target="_blank" rel="noopener" style="font-weight:600;">' . esc_html__('Upgrade to Pro', 'wp-nested-pages') . '<span class="screen-reader-text"> ' . esc_html__('(opens in a new tab)', 'wp-nested-pages') . '</span></a>';
 		array_splice($links, 1, 0, [$link]);
 		return $links;
 	}
@@ -90,6 +134,7 @@ class ProNotices
 	public function top()
 	{
 		if ( !$this->enabled() ) return '';
+		if ( self::inactivePro() ) return $this->dismissed('activate') ? '' : $this->activate();
 		if ( $this->showLargeSite() ) return $this->largeSite();
 		return '';
 	}
@@ -99,14 +144,14 @@ class ProNotices
 	*/
 	public function footer()
 	{
-		if ( !$this->enabled() || $this->dismissed('footer') ) return '';
+		if ( !$this->enabled() || $this->dismissed('footer') || self::inactivePro() ) return '';
 		$text = sprintf(
 			/* translators: %s: Nested Pages Pro */
 			esc_html__('%s adds undo, structure history, automatic redirects and a listing built for large sites.', 'wp-nested-pages'),
 			'<strong>Nested Pages Pro</strong>'
 		);
 		$out = '<div class="np-pro-footer" data-np-pro-notice="footer">';
-		$out .= '<p>' . $text . ' ' . $this->link(__('See what’s in Pro', 'wp-nested-pages')) . '</p>';
+		$out .= '<p>' . $text . ' ' . $this->link(__('See what’s in Pro', 'wp-nested-pages'), 'listing-footer') . '</p>';
 		$out .= $this->dismissButton(__('Hide', 'wp-nested-pages'));
 		$out .= '</div>';
 		return $out;
@@ -132,6 +177,19 @@ class ProNotices
 	}
 
 	/**
+	* Above the listing when Pro is installed but not active: bought and uploaded, not switched on
+	*/
+	private function activate()
+	{
+		$out = '<div class="np-pro-notice" data-np-pro-notice="activate">';
+		$out .= '<p>' . esc_html__('Nested Pages Pro is installed but not active. Activate it to replace this version: your settings carry over.', 'wp-nested-pages') . ' ';
+		$out .= '<a href="' . esc_url(self::activateUrl()) . '">' . esc_html__('Activate Nested Pages Pro', 'wp-nested-pages') . '</a></p>';
+		$out .= $this->dismissButton(__('Dismiss', 'wp-nested-pages'));
+		$out .= '</div>';
+		return $out;
+	}
+
+	/**
 	* Published, scheduled, draft, pending and private items of the post type
 	*/
 	private function itemCount()
@@ -150,15 +208,15 @@ class ProNotices
 	private function box($key, $text)
 	{
 		$out = '<div class="np-pro-notice" data-np-pro-notice="' . esc_attr($key) . '">';
-		$out .= '<p>' . $text . ' ' . $this->link(__('Learn more about Nested Pages Pro', 'wp-nested-pages')) . '</p>';
+		$out .= '<p>' . $text . ' ' . $this->link(__('Learn more about Nested Pages Pro', 'wp-nested-pages'), 'listing-' . str_replace('_', '-', $key)) . '</p>';
 		$out .= $this->dismissButton(__('Dismiss', 'wp-nested-pages'));
 		$out .= '</div>';
 		return $out;
 	}
 
-	private function link($text)
+	private function link($text, $placement)
 	{
-		return '<a href="' . esc_url(self::URL) . '" target="_blank" rel="noopener">' . esc_html($text) . '<span class="screen-reader-text"> ' . esc_html__('(opens in a new tab)', 'wp-nested-pages') . '</span></a>';
+		return '<a href="' . esc_url(self::url($placement)) . '" target="_blank" rel="noopener">' . esc_html($text) . '<span class="screen-reader-text"> ' . esc_html__('(opens in a new tab)', 'wp-nested-pages') . '</span></a>';
 	}
 
 	private function dismissButton($text)

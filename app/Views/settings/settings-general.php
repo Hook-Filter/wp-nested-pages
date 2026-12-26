@@ -171,8 +171,13 @@ $sync_status = ( $this->settings->menuSyncEnabled() ) ? __('Currently Enabled', 
 				<li><?php esc_html_e('Saved views, your choice of columns, and moving several pages at once', 'wp-nested-pages'); ?></li>
 				<li><?php esc_html_e('Export and import of the page tree', 'wp-nested-pages'); ?></li>
 			</ul>
-			<p style="margin-bottom:0;"><a href="<?php echo esc_url(NestedPages\Entities\ProNotices\ProNotices::URL); ?>" target="_blank" rel="noopener" class="support-button"><?php esc_html_e('Upgrade to Pro', 'wp-nested-pages'); ?><span class="screen-reader-text"> <?php esc_html_e('(opens in a new tab)', 'wp-nested-pages'); ?></span></a></p>
+			<?php if ( NestedPages\Entities\ProNotices\ProNotices::inactivePro() ) : ?>
+			<p style="margin-bottom:0;"><a href="<?php echo esc_url(NestedPages\Entities\ProNotices\ProNotices::activateUrl()); ?>" class="support-button"><?php esc_html_e('Activate Nested Pages Pro', 'wp-nested-pages'); ?></a></p>
+			<p class="nestedpages-settings-pro-note"><?php esc_html_e('Nested Pages Pro is installed. Activating it replaces this version, and your settings carry over.', 'wp-nested-pages'); ?></p>
+			<?php else : ?>
+			<p style="margin-bottom:0;"><a href="<?php echo esc_url(NestedPages\Entities\ProNotices\ProNotices::url('settings')); ?>" target="_blank" rel="noopener" class="support-button"><?php esc_html_e('Upgrade to Pro', 'wp-nested-pages'); ?><span class="screen-reader-text"> <?php esc_html_e('(opens in a new tab)', 'wp-nested-pages'); ?></span></a></p>
 			<p class="nestedpages-settings-pro-note"><?php esc_html_e('Your settings carry over when you upgrade.', 'wp-nested-pages'); ?></p>
+			<?php endif; ?>
 		</div><!-- .inner -->
 	</div><!-- .nestedpages-settings-pro -->
 	<?php endif; ?>

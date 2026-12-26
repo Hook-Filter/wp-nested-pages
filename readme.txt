@@ -1,6 +1,6 @@
 ﻿=== Nested Pages ===
 Contributors: kylephillips, hookandfilter
-Donate link: https://hookandfilter.com/
+Donate link: https://hookandfilter.com/?utm_source=wp-nested-pages&utm_medium=readme&utm_campaign=plugin-info&utm_content=donate-link
 Tags: pages, admin, nested, tree view, page tree, sort
 Requires at least: 3.8
 Tested up to: 7.2
@@ -23,7 +23,7 @@ Nested Pages provides a drag and drop interface for managing pages & posts in th
 * Works with any post type
 * Works on touch-enabled devices
 
-For more information visit [hookandfilter.com](https://hookandfilter.com/plugins/nested-pages/).
+For more information visit [hookandfilter.com](https://hookandfilter.com/plugins/nested-pages/?utm_source=wp-nested-pages&utm_medium=readme&utm_campaign=plugin-info&utm_content=description).
 
 **Important: Nested Pages requires WordPress version 3.8 or higher, and PHP version 5.4 or higher.**
 
