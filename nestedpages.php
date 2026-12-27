@@ -3,7 +3,7 @@
 Plugin Name: Nested Pages
 Plugin URI: https://hookandfilter.com/plugins/nested-pages/?utm_source=wp-nested-pages&utm_medium=plugin&utm_campaign=plugin-info&utm_content=plugin-uri
 Description: Provides an intuitive drag and drop interface for managing pages in the Wordpress admin, while enhancing quick edit. Includes an auto-generated menu to match the nested interface, support for all post types and more.
-Version: 3.4.0
+Version: 3.4.1
 Tested up to: 7.2
 Author: Hook & Filter
 Author URI: https://hookandfilter.com/?utm_source=wp-nested-pages&utm_medium=plugin&utm_campaign=plugin-info&utm_content=author-uri

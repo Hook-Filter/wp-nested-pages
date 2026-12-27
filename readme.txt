@@ -124,6 +124,10 @@ The messages on the Nested Pages listing have a Dismiss or Hide link, which hide
 
 == Changelog ==
 
+= 3.4.1 =
+* Introducing Nested Pages Pro, built for large sites, teams, and anyone wanting an even more improved admin experience.
+* Various bug fixes
+
 = 3.4.0 =
 * Fixes undefined array key warning in PHP 8 when settings are not updated
 * Fixes bug where Bulk Edit Roles setting cannot be saved as “none selected”
