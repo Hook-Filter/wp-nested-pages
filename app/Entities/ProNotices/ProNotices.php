@@ -4,8 +4,9 @@ namespace NestedPages\Entities\ProNotices;
 /**
 * Messages about Nested Pages Pro, shown only to people who can install plugins. The listing's
 * messages are each hidden for good once dismissed (per user). Nothing is shown elsewhere in
-* the admin, apart from an "Upgrade to Pro" link in the plugin's row on the Plugins screen and
-* the Pro panel on the settings page (Views/settings/settings-general.php).
+* the admin, apart from two links in the plugin's row on the Plugins screen ("Upgrade to Pro" under
+* its name and "Upgrade to Nested Pages Pro" under its description) and the Pro panel on the
+* settings page (Views/settings/settings-general.php).
 *
 * - footer: a quiet line under the listing
 * - large_site: above the listing, when it has more than 1,000 items
@@ -125,6 +126,19 @@ class ProNotices
 		if ( self::inactivePro() ) return $links;
 		$link = '<a href="' . esc_url(self::url('plugins-screen')) . '" target="_blank" rel="noopener" style="font-weight:600;">' . esc_html__('Upgrade to Pro', 'wp-nested-pages') . '<span class="screen-reader-text"> ' . esc_html__('(opens in a new tab)', 'wp-nested-pages') . '</span></a>';
 		array_splice($links, 1, 0, [$link]);
+		return $links;
+	}
+
+	/**
+	* "Upgrade to Nested Pages Pro" in the line under the plugin's description on the Plugins
+	* screen (plugin_row_meta filter). Not when Pro is installed, like the link above.
+	*/
+	public static function pluginsScreenMeta($links, $file)
+	{
+		if ( !defined('NESTEDPAGES_URI') || $file !== plugin_basename(NESTEDPAGES_URI) ) return $links;
+		if ( !current_user_can('install_plugins') || !apply_filters('nestedpages_pro_notices', true, null) ) return $links;
+		if ( self::inactivePro() ) return $links;
+		$links[] = '<a href="' . esc_url(self::url('plugins-row-meta')) . '" target="_blank" rel="noopener">' . esc_html__('Upgrade to Nested Pages Pro', 'wp-nested-pages') . '<span class="screen-reader-text"> ' . esc_html__('(opens in a new tab)', 'wp-nested-pages') . '</span></a>';
 		return $links;
 	}
 
