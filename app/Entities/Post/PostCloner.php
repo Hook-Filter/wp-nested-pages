@@ -147,24 +147,34 @@ class PostCloner
 		$original_id = $this->original_id;
 		$new_id = $this->new_id;
 		$meta_keys = get_post_custom_keys($original_id);
+		if ( empty($meta_keys) ) return;
 		foreach ( $meta_keys as $meta_key ) {
 			$meta_values = \get_post_custom_values($meta_key, $original_id);
 			delete_post_meta( $new_id, $meta_key );
 			foreach ( $meta_values as $meta_value ) {
-				$meta_value = $this->safeUnserialize($meta_value);
-				add_post_meta( $new_id, $meta_key, wp_slash( $meta_value ) );
+				$this->addMetaValue($new_id, $meta_key, $meta_value);
 			}
 		}
+		wp_cache_delete($new_id, 'post_meta');
 	}
 
 	/**
-	* Unserialize a raw meta value without instantiating objects
-	* Objects become __PHP_Incomplete_Class, which re-serializes to the original value
+	* Add a raw meta value to the new post
+	* Serialized values are inserted exactly as stored, without unserializing them.
+	* No object is ever instantiated, and values never pass through wp_slash()/wp_unslash(),
+	* which throw a fatal error on __PHP_Incomplete_Class objects (e.g. Beaver Builder layout data).
 	*/
-	private function safeUnserialize($value)
+	private function addMetaValue($new_id, $meta_key, $meta_value)
 	{
-		if ( !is_string($value) || !is_serialized($value) ) return $value;
-		$unserialized = @unserialize(trim($value), ['allowed_classes' => false]);
-		return ( $unserialized === false && $value !== 'b:0;' ) ? $value : $unserialized;
+		if ( !is_string($meta_value) || !is_serialized($meta_value) ){
+			add_post_meta( $new_id, $meta_key, wp_slash( $meta_value ) );
+			return;
+		}
+		global $wpdb;
+		$wpdb->insert(
+			$wpdb->postmeta,
+			['post_id' => $new_id, 'meta_key' => $meta_key, 'meta_value' => $meta_value],
+			['%d', '%s', '%s']
+		);
 	}
 }
